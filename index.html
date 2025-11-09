@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blue Whale — Phones | Premium Mobile Devices</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" title="Admin Login">
+        <img src="Logo.png" alt="Blue Whale Phones logo" class="logo-img" id="logoLogin" />
+    <h1> Blue_Whale (Mobiles) </h1>
+            </div>
+            <div class="nav-links">
+                <!-- NEW: Header Products button to reset filters and show all -->
+                <button class="nav-btn" id="showProductsHeaderBtn">Products</button>
+                <button class="nav-btn" id="aboutBtn">About Us</button>
+                <button class="nav-btn" id="contactBtn">Contact</button>
+                <!-- Admin login button removed from header; logo acts as login trigger -->
+                <button class="nav-btn" id="adminLogoutBtn" style="display: none;">Logout</button>
+                <button class="cart-btn" id="cartBtn">
+                    🛒 Cart (<span id="cartCount">0</span>)
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Admin Login</h2>
+            <form id="adminLoginForm">
+                <input type="email" id="adminEmail" placeholder="Email" required>
+                <input type="password" id="adminPassword" placeholder="Password" required>
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+            <p id="adminLoginError" class="error-message"></p>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section (sticky) -->
+    <div class="search-filter-section sticky-filters">
+        <div class="container">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search products...">
+            <select id="categoryFilter" class="category-filter">
+                <option value="">All Categories</option>
+                <option value="smartphone">Smartphones</option>
+                <option value="accessory">Accessories</option>
+                <option value="premium">Premium</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Products Grid -->
+        <div class="products-grid" id="productsGrid">
+            <!-- Products will be dynamically loaded here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <p>No products found. Try a different search or filter.</p>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cartSidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h2>Your Cart</h2>
+            <button class="close-cart" id="closeCart">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items will be dynamically loaded here -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <strong>Total: $<span id="cartTotal">0.00</span></strong>
+            </div>
+            <button class="btn-primary" id="checkoutBtn">Checkout</button>
+        </div>
+    </div>
+
+    <!-- Cart Overlay -->
+    <div id="cartOverlay" class="cart-overlay"></div>
+
+    <!-- About  Sections (hidden by default) -->
+    <section id="aboutSection" class="container" style="display:none; margin-top:20px;">
+  <div class="container">
+    <h2 class="section-title">About Blue_Whale Mobiles</h2>
+    <p class="section-subtitle">
+      <strong>Blue_Whale Mobiles</strong> brings you the latest smartphones and accessories from trusted global brands with competitive prices and top service.
+    </p>
+
+    <div class="story-card">
+      <h3>Our Story</h3>
+      <p>
+        Founded with passion for technology, <strong>Blue_Whale Mobiles</strong> started as a small store and grew into one of the most trusted names in Kuwait for mobile sales and service.
+      </p>
+
+      <div class="mission-box">
+        <h4>Our Mission</h4>
+        <p>
+          To deliver cutting-edge devices, honest pricing, and professional service that connects you to the world through technology.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature">
+          <div class="icon">📱</div>
+          <h5>Latest Phones</h5>
+          <p>Discover the most recent releases from major brands.</p>
+        </div>
+
+        <div class="feature">
+          <div class="icon">⚙️</div>
+          <h5>Original Accessories</h5>
+          <p>We supply 100% authentic mobile accessories and gadgets.</p>
+        </div>
+
+        <div class="feature">
+          <div class="icon">🚚</div>
+          <h5>Fast Delivery</h5>
+          <p>Same-day delivery available within Kuwait City.</p>
+        </div>
+
+        <div class="feature">
+          <div class="icon">💬</div>
+          <h5>Customer Support</h5>
+          <p>We’re always ready to help you choose or troubleshoot your device.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>   
+
+ <!--Contact Sections (hidden by default) -->
+    <section id="contactSection" class="container" style="display:none; margin-top:20px;">
+  <h2 class="section-title">Contact Us</h2>
+
+  <div class="contact-info">
+    <div class="contact-item">
+      <h4>Phone</h4>
+      <p>+94 788 887 600</p>
+    </div>
+    <div class="contact-item">
+      <h4>Email</h4>
+      <p>info@bluewhalemobiles.com</p>
+    </div>
+    <div class="contact-item">
+      <h4>Location</h4>
+      <p>Matale, SriLanka</p>
+    </div>
+    <div class="contact-item">
+      <h4>Working Hours</h4>
+      <p>Sunday – Friday, 09:00 AM – 09:00 PM</p>
+    </div>
+  </div>
+
+  <a href="https://wa.me/94788878600" target="_blank" class="btn-whatsapp">
+    💬 Chat With Us On WhatsApp
+  </a>
+</section>
+
+
+    <!-- Product View Modal -->
+    <div id="productViewModal" class="modal">
+        <div class="modal-content large-modal product-view-modal">
+            <span class="close" id="closeProductView">&times;</span>
+            <div id="productViewContent">
+                <!-- Product details will be dynamically loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content large-modal">
+            <span class="close" id="closeCheckout">&times;</span>
+            <h2>Checkout</h2>
+            <form id="checkoutForm">
+                <div class="form-group">
+                    <label>Customer Name *</label>
+                    <input type="text" id="customerName" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input type="tel" id="customerPhone" required>
+                </div>
+                <div class="form-group">
+                    <label>Delivery Address *</label>
+                    <textarea id="customerAddress" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method *</label>
+                    <select id="paymentMethod" required>
+                        <option value="">Select Payment Method</option>
+                        <option value="cod">Cash on Delivery</option>
+                        <option value="bank">Bank Transfer</option>
+                        <option value="qr">QR Code Payment</option>
+                    </select>
+                </div>
+
+                <!-- Payment Details Section (shown based on selected method) -->
+                <div id="paymentDetails" class="payment-details" style="display: none;">
+                    <!-- Bank Transfer Details -->
+                    <div id="bankDetails" class="payment-info" style="display: none;">
+                        <h3>Bank Transfer Details</h3>
+                        <p><strong>Bank Name:</strong> NDB Bank</p>
+                        <p><strong>Account Number:</strong> 1110 0025 8993</p>
+                        <p><strong>Account Holder:</strong> Blue Whale international (Pvt) Ltd.</p>
+                        <p><strong>SWIFT Code:</strong> BWPHPHMM</p>
+                        <p class="note">Please send us via WhatsApp your order id number and the transfer reference.</p>
+                    </div>
+
+                    <!-- QR Code Payment -->
+                    <div id="qrCodeDetails" class="payment-info" style="display: none;">
+                        <h3>Scan QR Code to Pay</h3>
+                        <div class="qr-code-container">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=BlueWhalePhones-Order" alt="QR Code" id="qrCodeImage">
+                        </div>
+                        <p class="note">Scan this QR code with your mobile banking app to complete payment.
+                             Please send us via WhatsApp your order id number and the transfer reference.</p>
+                    </div>
+
+                    <!-- Cash on Delivery -->
+                    <div id="codDetails" class="payment-info" style="display: none;">
+                        <p class="note">You will pay cash when the product is delivered to you.
+                            Rs. 350 will be charge on for cash on delevery.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="order-summary">
+                    <h3>Order Summary</h3>
+                    <div id="orderSummaryItems"></div>
+                    <div class="order-total">
+                        <strong>Total: $<span id="orderTotal">0.00</span></strong>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Place Order</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Panel (Hidden by default) -->
+    <div id="adminPanel" class="admin-panel" style="display: none;">
+        <div class="admin-container">
+            <h2>Admin Panel</h2>
+            
+            <!-- Add Product Form -->
+            <div class="admin-section">
+                <h3 id="productFormTitle">Add New Product</h3>
+                <form id="addProductForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product Name *</label>
+                            <input type="text" id="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category *</label>
+                            <select id="productCategory" required>
+                                <option value="smartphone">Smartphone</option>
+                                <option value="accessory">Accessory</option>
+                                <option value="premium">Premium</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Price *</label>
+                            <input type="number" id="productPrice" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Discount (%)</label>
+                            <input type="number" id="productDiscount" step="0.01" value="0" min="0" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label>Stock *</label>
+                            <input type="number" id="productStock" required min="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description *</label>
+                        <textarea id="productDescription" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Product Images *</label>
+                        <div class="image-upload-section">
+                            <p class="upload-note">Upload images from your device or enter URLs</p>
+                            <div class="upload-methods">
+                                <div class="upload-method">
+                                    <label for="imageUpload" class="upload-btn-label">
+                                        📤 Upload Images
+                 <input type="file" id="imageUpload" multiple accept="image/*" style="display: none;">
+                                    </label>
+                                    <div id="uploadedImagesPreview" class="uploaded-images-preview"></div>
+                                </div>
+                  <div class="upload-method">
+                                    <label>Or enter image URLs (one per line)</label>
+                                    <textarea id="productImages" rows="3" placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"></textarea>
+                                </div>
+                            </div>
+                            <p class="upload-status" id="uploadStatus"></p>
+                        </div>
+                    </div>                                     
+                    <button type="submit" class="btn-primary">Add Product</button>
+                </form>
+            </div>
+
+            <!-- Categories Management -->
+            <div class="admin-section">
+                <h3>Categories</h3>
+                <form id="addCategoryForm" class="form-inline">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>New Category *</label>
+                            <input type="text" id="newCategoryName" placeholder="e.g. smartphone" required>
+                        </div>
+                        <div class="form-group">
+                            <label>&nbsp;</label>
+                            <button type="submit" class="btn-primary">Add Category</button>
+                        </div>
+                    </div>
+                </form>
+                <div id="categoriesHint" class="note" style="margin-top:10px;color:#888;">Categories populate the filter and product form.</div>
+            </div>
+
+            <!-- Products List -->
+            <div class="admin-section">
+                <div class="admin-header-row">
+                    <h3>Manage Products</h3>
+                    <button id="viewOrdersBtn" class="btn-primary" style="max-width:220px;">View Orders</button>
+                </div>
+                <div id="adminProductsList" class="admin-products-list">
+                    <!-- Products will be loaded here -->
+                </div>
+                <!-- NEW: Logout button inside admin panel -->
+                <div style="margin-top:15px; max-width:220px;">
+                    <button id="adminLogoutBtnInternal" class="btn-primary">Logout</button>
+                </div>
+            </div>
+
+            <!-- Orders Modal -->
+            <div id="ordersModal" class="modal">
+                <div class="modal-content large-modal">
+                    <span class="close" id="closeOrdersModal">&times;</span>
+                    <h2>Orders</h2>
+                    <div id="adminOrdersList" class="admin-orders-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="supabase-config.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
